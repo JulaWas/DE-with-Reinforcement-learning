@@ -15,8 +15,8 @@ class QL:
         # Parametry Q-Learning
         self.iterations = 50
         self.eps = 0.08
-        self.decay = 0.1
         self.gamma = 0.1
+        self.beta = 1
 
         # Wczytanie stanu i tabeli Q
         self.state = self.getState()
@@ -33,7 +33,7 @@ class QL:
             next_state, reward = self.algorithm.run(action)
 
             # Aktualizacja tabeli Q
-            self.updateQTable(next_state, reward)
+            self.updateQTable(next_state, reward, action)
 
             # Aktualizacja stanu
             self.state = next_state
@@ -51,7 +51,7 @@ class QL:
         if qtable is None:
             actions = self.algorithm.numberOfActions()
             states = self.algorithm.numberOfStates()
-            qtable = [[0] * states for i in range(actions)]
+            qtable = [[0] * actions for i in range(states)]
         return qtable
 
     def getState(self):
@@ -66,12 +66,13 @@ class QL:
     def calculateAction(self):
         # Strategia epsilon zachłanna
         # Z prawdopodobieństwem epsilon wybierana jest losowa akcja
-        if np.random.uniform() < self.epsilon:
+        if np.random.uniform() < self.eps:
             action = self.algorithm.chooseRandomAction()
         # Z prawdopodobieństwem 1-epsilon wybierana jest akcja zachłanna
         else:
             action = self.qtable[self.state].index(max(self.qtable[self.state]))
         return action
 
-    def updateQTable(self, next_state, reward):
-        pass
+    def updateQTable(self, next_state, reward, action):
+        # Aktualizacja tabeli Q, beta oznacza rozmiar kroku
+        self.qtable[self.state][action] = (1-self.beta)*self.qtable[self.state][action]+self.beta*(reward + self.gamma * max(self.qtable[next_state]))
