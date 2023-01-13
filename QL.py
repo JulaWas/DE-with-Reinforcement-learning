@@ -1,0 +1,72 @@
+from DE import DE
+from InOut import InOut
+import numpy as np
+import time
+
+
+class QL:
+    def __init__(self):
+        # Wybór algorytmu
+        self.algorithm = DE()
+
+        # Parametry Q-Learning
+        self.iterations = 50
+        self.eps = 0.08
+        self.decay = 0.1
+        self.gamma = 0.1
+
+        # Wczytanie stanu i tabeli Q
+        self.state = self.getState()
+        self.qtable = self.getQTable()
+
+    def run(self):
+        # Główna pętla działania Q-Learning
+        for i in range(self.iterations):
+
+            # Wybór akcji
+            action = self.calculateAction()
+
+            # Wykonanie akcji oraz wyznaczenie nagrody
+            next_state, reward = self.algorithm.run(action)
+
+            # Aktualizacja tabeli Q
+            self.updateQTable(next_state, reward)
+
+            # Aktualizacja stanu
+            self.state = next_state
+
+        # Zapis tabeli Q do pliku
+        time.sleep(0.3)
+        io = InOut()
+        io.saveQTable(self.qtable)
+        io.saveState(self.state)
+
+    def getQTable(self):
+        # Wczytanie tabeli Q z pliku
+        io = InOut()
+        qtable = io.readQTable()
+
+        # Jeżeli nie ma zapisanej tabeli Q następuje jej inicjalizacja
+        if qtable is None:
+            # TODO
+            # qtable =
+            pass
+        return qtable
+
+    def getState(self):
+        # Wczytanie stanu z pliku
+        io = InOut()
+        state = io.readState()
+
+        # Jeżeli nie ma zapisanego stanu następuje jej inicjalizacja
+        if state is None:
+            # TODO
+            # state =
+            pass
+        return state
+
+    def calculateAction(self):
+        pass
+
+    def updateQTable(self, next_state, reward):
+        pass
