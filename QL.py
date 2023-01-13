@@ -9,6 +9,9 @@ class QL:
         # Wybór algorytmu
         self.algorithm = DE()
 
+        # Wczytanie klasy wejścia-wyjścia
+        self.io = InOut()
+
         # Parametry Q-Learning
         self.iterations = 50
         self.eps = 0.08
@@ -37,36 +40,38 @@ class QL:
 
         # Zapis tabeli Q do pliku
         time.sleep(0.3)
-        io = InOut()
-        io.saveQTable(self.qtable)
-        io.saveState(self.state)
+        self.io.saveQTable(self.qtable)
+        self.io.saveState(self.state)
 
     def getQTable(self):
         # Wczytanie tabeli Q z pliku
-        io = InOut()
-        qtable = io.readQTable()
+        qtable = self.io.readQTable()
 
         # Jeżeli nie ma zapisanej tabeli Q następuje jej inicjalizacja
         if qtable is None:
-            # TODO
-            # qtable =
-            pass
+            actions = self.algorithm.numberOfActions()
+            states = self.algorithm.numberOfStates()
+            qtable = [[0] * states for i in range(actions)]
         return qtable
 
     def getState(self):
         # Wczytanie stanu z pliku
-        io = InOut()
-        state = io.readState()
+        state = self.io.readState()
 
-        # Jeżeli nie ma zapisanego stanu następuje jej inicjalizacja
+        # Jeżeli nie ma zapisanego stanu następuje jego inicjalizacja
         if state is None:
-            # TODO
-            # state =
-            pass
+            state = self.algorithm.getFirstState()
         return state
 
     def calculateAction(self):
-        pass
+        # Strategia epsilon zachłanna
+        # Z prawdopodobieństwem epsilon wybierana jest losowa akcja
+        if np.random.uniform() < self.epsilon:
+            action = self.algorithm.chooseRandomAction()
+        # Z prawdopodobieństwem 1-epsilon wybierana jest akcja zachłanna
+        else:
+            action = self.qtable[self.state].index(max(self.qtable[self.state]))
+        return action
 
     def updateQTable(self, next_state, reward):
         pass

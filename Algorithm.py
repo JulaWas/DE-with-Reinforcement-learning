@@ -6,6 +6,7 @@ class Algorithm(ABC):
     @abstractmethod
     def run(self):
         pass
+        # return next_state, reward
 
     @abstractmethod
     def numberOfStates(self):
@@ -17,4 +18,8 @@ class Algorithm(ABC):
 
     @abstractmethod
     def chooseRandomAction(self):
+        pass
+
+    @abstractmethod
+    def getFirstState(self):
         pass

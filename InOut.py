@@ -14,12 +14,19 @@ class InOut():
                     row = line.split()
                     row = [float(item) for item in row]
                     qtable.append(row)
-                return qtable
+            return qtable
         except FileNotFoundError:
             return None
 
-    def saveState(self):
-        pass
+    def saveState(self, state):
+        with open(r'state.txt', 'w') as handle:
+            handle.write("%i" % state)
 
     def readState(self):
-        pass
+        try:
+            with open(r'state.txt', 'r') as handle:
+                for line in handle:
+                    state = int(line)
+            return state
+        except FileNotFoundError:
+            return None
