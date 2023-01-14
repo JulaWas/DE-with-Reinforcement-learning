@@ -1,146 +1,167 @@
-from random import choices, randint, randrange, random
+from random import choices, randint, random
 from typing import List, Callable, Tuple
-from collections import namedtuple
-from functools import partial
-import time
+import time, random, math
+import itertools
+import numpy as np
 
+from population import StateAction
 
-# Np = 5      # Population size
-# T = 100     # number of iterations
-# Pc = 0.8    # crrossover probability
-# F = 0.85    # scaling factor
+# import cec2017
+# import numpy as np
 
+# from cec2017.functions import f1
 
-Genome = List[int]
+# UPPER_BOUND = 100
+# DIMENSIONALITY = 10
+# #wylosuj punkt x:
+# x = np.random.uniform(-UPPER_BOUND, UPPER_BOUND, size=DIMENSIONALITY)
+
+# #wyznacz ocenę x
+# q = f1(x)
+# print('q(x) = %.6f' %q)
+
+Genome = List[float]
 Population = List[Genome]
-Item = namedtuple('Item', ['name', 'value', 'weight'])
-FitnessFunc = Callable[[Genome], int]
-PopulateFunc = Callable[[], Population]
-SelectionFunc = Callable[[Population, FitnessFunc], Tuple[Genome, Genome]]
-CrossoverFunc = Callable[[Genome, Genome], Tuple[Genome, Genome]]
-MutationFunc = Callable[[Genome], Genome]
-
-items = [
-    Item('laptop', 500, 2200),
-    Item('headphones', 150, 160),
-    Item('coffe mugg', 60, 350),
-    Item('notepad', 40, 333),
-    Item('water boa', 30, 192),
-]
 
 
-# Generates 1 random genome
-def generateGenome(length: int) -> Genome:
-    return [randint(0, 1) for _ in range(length)]
+FitnessFunc = Callable[[Genome], float]
 
 
-# Generates a population of random genomes with predefined size
-def generatePopulation(size: int, length: int) -> Population:
-    return [generateGenome(length) for _ in range(size)]
+class DE:
+    def __init__(self, size, Pcr, F, cross_type, iterations=10, mut_type="rand", length=2):
+        self.io = StateAction()
+        self.size = size
+        self.length = length
+        self.iterations = iterations
+        self.Pcr = Pcr
+        self.F = F
+        self.mode = cross_type
+        self.mut_type = mut_type
+
+    def chooseRandomAction(self):
+        return randint(0, self.io.numberOfActions()-1)
+
+    def numberOfStates(self):
+        pass
+
+    def getFirstState(self):
+        pass
+
+    def numberOfActions(self):
+        return self.io.numberOfActions()
+
+    def getMode(self):
+        return "bin" if self.mode == 0 else "exp"
+
+    # Generates 1 random genome
+    def generateGenome(self, length: int) -> Genome:
+        return [random.uniform(0, 1) for _ in range(length)]
+
+    # Generates a population of random genomes with predefined size
+    def generatePopulation(self, size: int, length: int) -> Population:
+        population = self.io.readPopulation()
+
+        return population if population is not None else [self.generateGenome(length) for _ in range(size)]
+
+    # Selects best genomes from population based on fitness function
+    def selectRand(self, population: Population, number_of_units=1) -> Population:
+        return choices(population=population, k=number_of_units)
+
+    def selectBest(self, population: Population, fitness_func: FitnessFunc, number_of_units=1) -> Population:
+        return choices(
+            population=population,
+            weights=[fitness_func(gene) for gene in population],
+            k=number_of_units
+            )
+
+    # makes an EXPonense crossover genome
+    def crossoverEXP(self, original: Genome, mutant: Genome, Pcr: float) -> Genome:
+        if len(original) != len(mutant):
+            raise ValueError()
+
+        length = len(original)
+        if length < 2:
+            return original, mutant
+
+        offspring = []
+
+        for i in range(length):
+            if random.uniform(0, 1) < Pcr:
+                offspring.append(mutant[i])
+            else:
+                offspring.append(original[i])
+        return offspring
+
+    # makes a BINary crossover genome
+    def crossoverBIN(self, original: Genome, mutant: Genome, Pcr: float) -> Genome:
+        length = len(original)
+        index = randint(0, length-1)
+        cloned = 0
+        offspring = original
+        while cloned < length:
+            if random.uniform(0, 1) < self.Pcr:
+                offspring[index] = mutant[index]
+                cloned += 1
+                index += 1
+                if index == length - 1:
+                    index = 0
+            else:
+                break
+
+    # Mutates a genome
+    def mutation(self, original: Genome, genome1: Genome, genome2: Genome, F: float) -> Genome:
+        length = len(genome1)
+        mutant = []
+        for i in range(length):
+            mutant.append(original[i] + F * (genome1[i] - genome2[i]))
+        return mutant
+
+    # Calculates avarage distance between elements
+    def calculateDistance(self, population: Population) -> float:
+        total_dist = 0
+        pairs = 0
+        for p, q in itertools.combinations(population, 2):
+            total_dist += math.dist(p, q)
+            pairs += 1
+        dist = total_dist/pairs
+        return dist
+
+    def calculateReward(self):
+        pass
+
+    # Runs DE algorithm
+    def run(self, fitness_func: FitnessFunc = None) -> Tuple[Population, int, float]:
+        population = self.generatePopulation(self.size, self.length)
+        cross_func = self.crossoverEXP if self.mode == "exp" else self.crossoverBIN
+        select = self.selectBest if self.mut_type == "best" else self.selectRand
+
+        for i in range(self.iterations):
+
+            for j in range(int(len(population) / 2) - 1):
+                parent = select(population, 3)
+                mutant = self.mutation(parent[0], parent[1], parent[2], F)
+                offspring = cross_func(parent[0], mutant, Pcr)
+                population += [offspring]
+                population.remove(parent[0])
+
+        print(population)
+        self.io.savePopulation(population)
+        return population, i, self.calculateDistance(population)
 
 
-# Calculates weight and value for given genome
-def fitness(genome: Genome, items: [Item], weight_limit: int) -> int:
-    if len(genome) != len(items):
-        raise ValueError()
-
-    weight = 0
-    value = 0
-
-    for i, item in enumerate(items):
-        if genome[i] == 1:
-            weight += item.weight
-            value += item.value
-
-            if weight > weight_limit:
-                return 0
-    return value
-
-
-# Selects best genomes from population based on fitness function
-def selectUnit(population: Population, fitness_func: FitnessFunc, number_of_units=1) -> Population:
-    return choices(
-        population=population,
-        weights=[fitness_func(gene) for gene in population],
-        k=number_of_units
-    )
-
-
-# makes a crossover genome
-def singlePointCrossover(a: Genome, b: Genome) -> Tuple[Genome, Genome]:
-    if len(a) != len(b):
-        raise ValueError()
-
-    length = len(a)
-    if length < 2:
-        return a, b
-
-    p = randint(1, length - 1)
-    return a[0:p] + b[p:], b[0:p] + a[p:]
-
-
-# Mutates a genome
-def mutation(genome1: Genome, genome2: Genome, genome3: Genome, F=0.85) -> Genome:
-    length = len(genome1)
-    trial = []
-    for i in range(length):
-        trial.append(int(round(genome1[i] + F * (genome2[i] - genome3[i]), 1)))
-    return trial
-
-
-# Runs DE algorithm
-def run(
-    populate_func: PopulateFunc,
-    fitness_func: FitnessFunc,
-    fitness_limit: int,
-    selection_func: SelectionFunc = selectUnit,
-    cross_func: CrossoverFunc = singlePointCrossover,
-    mut_func: MutationFunc = mutation,
-    generation_limit: int = 100
-) -> Tuple[Population, int]:
-    population = populate_func()
-
-    for i in range(generation_limit):
-        population = sorted(population, key=lambda genome: fitness_func(genome), reverse=True)
-
-        if fitness_func(population[0]) >= fitness_limit:
-            break
-
-        next_generation = population[0:2]
-
-        for j in range(int(len(population) / 2) - 1):
-            print("selecting")
-            parent = selection_func(population, fitness_func, 3)
-            print("mutating")
-            mutant = mut_func(parent[0], parent[1], parent[2])
-            print("crossing")
-            offspring_a, offspring_b = cross_func(parent[0], mutant)
-            next_generation += [offspring_a, offspring_b]
-
-        population = next_generation
-
-    return population, i
-
+size = 5      # Population size
+# genes = 10      # genome length
+# T = 10     # number of iterations
+Pcr = 0.8    # crrossover probability
+F = 0.85    # scaling factor
 
 start = time.time()
-population, generations = run(
-    populate_func=partial(generatePopulation, size=10, length=len(items)),
-    fitness_func=partial(fitness, items=items, weight_limit=3000),
-    fitness_limit=740,
-    generation_limit=100
-)
+
+diff = DE(size=size, Pcr=Pcr, F=F, cross_type="exp")
+population, generations, dist = diff.run()
 end = time.time()
 
-
-def genome_to_items(genome: Genome, items: [Item]) -> [Item]:
-    result = []
-    for i, item in enumerate(items):
-        if genome[i] == 1:
-            result += [item.name]
-
-    return result
-
-
 print(f"number of generations: {generations}")
-print(f"best sol: {genome_to_items(population[0], items)}")
+print(f"best sol: {population[0]}")
 print(f"time: {end-start}s")
+print(f"Distance: {dist}")
