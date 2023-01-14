@@ -1,8 +1,7 @@
-from InOut import InOut
+from QL import QL
+from DE import DE
 
 if __name__ == "__main__":
-    io = InOut()
-    q = io.readQTable()
-    s = io.readState()
-    print(q)
-    print(s)
+    algorithm = DE(iterations=1000)
+    ql = QL(algorithm)
+    ql.run()

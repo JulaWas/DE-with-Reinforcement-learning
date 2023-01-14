@@ -4,12 +4,11 @@ import time, random, math
 import itertools
 import numpy as np
 
-from population import StateAction
+from DEInOut import StateAction
 
 import cec2017
-import numpy as np
 
-from cec2017.functions import f3
+from cec2017.functions import f1
 
 Genome = List[float]
 Population = List[Genome]
@@ -19,16 +18,13 @@ FitnessFunc = Callable[[Genome], float]
 
 
 class DE:
-    def __init__(self, size, Pcr, F, cross_type, iterations=13, mut_type="best"):
+    def __init__(self, iterations=50, mut_type="best"):
         self.io = StateAction()
-        self.size = size
         self.length = self.io.getLength()
         self.iterations = iterations
-        self.Pcr = Pcr
-        self.F = F
-        self.mode = cross_type
         self.mut_type = mut_type
         self.success = 0
+        self.previousState = [0, 0]
 
     def chooseRandomAction(self):
         return randint(0, self.io.numberOfActions()-1)
@@ -37,13 +33,17 @@ class DE:
         return self.io.numberOfStates()
 
     def getFirstState(self):
-        return self.io.getState(0)
+        return self.io.getState([0.0, 0])
 
     def numberOfActions(self):
         return self.io.numberOfActions()
 
-    def getMode(self):
-        return "bin" if self.mode == 0 else "exp"
+    def readAction(self, index: int):
+        action = self.io.getAction(index)
+        self.size = action[0] + 10
+        self.mode = "bin" if action[1] == 1 else "exp"
+        self.Pcr = action[2]
+        self.F = action[3]
 
     # Generates 1 random genome
     def generateGenome(self) -> Genome:
@@ -91,14 +91,15 @@ class DE:
         cloned = 0
         offspring = original
         while cloned < length:
-            if random.uniform(0, 1) < self.Pcr:
+            if random.uniform(0, 1) < Pcr:
                 offspring[index] = mutant[index]
                 cloned += 1
                 index += 1
-                if index == length - 1:
+                if index == length:
                     index = 0
             else:
-                break
+                return offspring
+        return offspring
 
     # Mutates a genome
     def mutation(self, original: Genome, genome1: Genome, genome2: Genome, F: float) -> Genome:
@@ -128,6 +129,18 @@ class DE:
         dist = total_dist/pairs
         return dist
 
+    def calculateReward(self, state):
+        reward = 0
+        prev = self.io.readState()
+        if prev is None:
+            reward = 2
+        else:
+            if state[0] < prev[0]:
+                reward += 1
+            if state[1] > prev[1]:
+                reward += 1
+        return reward
+
     def checkQuality(self, genome: Genome, fitness_func: FitnessFunc) -> float:
         return fitness_func(genome)
 
@@ -135,42 +148,27 @@ class DE:
         return self.success / self.iterations * 100
 
     # Runs DE algorithm
-    def run(self, fitness_func: FitnessFunc = None) -> Tuple[Population, int, float]:
-        population = self.generatePopulation(self.size)
+    def run(self, index: int, fitness_func: FitnessFunc = None) -> Tuple[int, int]:
+        self.readAction(index)
+
+        population = self.generatePopulation(self.size + 10)
         cross_func = self.crossoverEXP if self.mode == "exp" else self.crossoverBIN
 
         for i in range(self.iterations):
 
-            # if self.mut_type == "best":
             population = sorted(population, key=lambda genome: fitness_func(genome), reverse=True)
 
             for j in range(int(len(population) / 2) - 1):
                 parent = self.selectBest(population, fitness_func, 1)
                 rand = self.selectRand(population, 2)
-                mutant = self.checkBounds(self.mutation(parent[0], rand[0], rand[1], F))
-                offspring = cross_func(parent[0], mutant, Pcr)
+                mutant = self.checkBounds(self.mutation(parent[0], rand[0], rand[1], self.F))
+                offspring = cross_func(parent[0], mutant, self.Pcr)
                 if self.checkQuality(parent[0], fitness_func) < self.checkQuality(offspring, fitness_func):
                     population += [offspring]
                     population.remove(parent[0])
                     self.success += 1
+        state = [self.calculateDistance(population), self.successRate()]
+        reward = self.calculateReward(state)
+        self.io.saveState(state)
         self.io.savePopulation(population)
-        return population, i, self.calculateDistance(population), self.successRate()
-
-
-size = 5      # Population size
-# genes = 10      # genome length
-# T = 10     # number of iterations
-Pcr = 0.1    # crrossover probability
-F = 0.2    # scaling factor
-
-start = time.time()
-
-diff = DE(size=size, Pcr=Pcr, F=F, cross_type="exp")
-population, generations, dist, succ = diff.run(fitness_func=f3)
-end = time.time()
-
-print(f"number of generations: {generations}")
-print(f"best sol: {population[0]}")
-print(f"time: {end-start}s")
-print(f"Distance: {dist}")
-print(f"Success: {succ}")
+        return self.io.getState(state), reward

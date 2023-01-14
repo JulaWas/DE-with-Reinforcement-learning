@@ -5,18 +5,18 @@ import time
 
 
 class QL:
-    def __init__(self):
+    def __init__(self, algorithm, iterations=25, eps=0.08, gamma=0.1, beta=1):
         # Wybór algorytmu
-        self.algorithm = DE()
+        self.algorithm = algorithm
 
         # Wczytanie klasy wejścia-wyjścia
         self.io = InOut()
 
         # Parametry Q-Learning
-        self.iterations = 50
-        self.eps = 0.08
-        self.gamma = 0.1
-        self.beta = 1
+        self.iterations = iterations
+        self.eps = eps
+        self.gamma = gamma
+        self.beta = beta
 
         # Wczytanie stanu i tabeli Q
         self.state = self.getState()
@@ -37,6 +37,7 @@ class QL:
 
             # Aktualizacja stanu
             self.state = next_state
+            print(self.state)
 
         # Zapis tabeli Q do pliku
         time.sleep(0.3)
@@ -51,7 +52,7 @@ class QL:
         if qtable is None:
             actions = self.algorithm.numberOfActions()
             states = self.algorithm.numberOfStates()
-            qtable = [[0] * actions for i in range(states)]
+            qtable = np.zeros((states, actions), np.int8)
         return qtable
 
     def getState(self):
@@ -70,7 +71,9 @@ class QL:
             action = self.algorithm.chooseRandomAction()
         # Z prawdopodobieństwem 1-epsilon wybierana jest akcja zachłanna
         else:
-            action = self.qtable[self.state].index(max(self.qtable[self.state]))
+            max = np.amax(self.qtable[self.state])
+            action = np.where(self.qtable[self.state] == max)
+            action = action[0][0]
         return action
 
     def updateQTable(self, next_state, reward, action):
