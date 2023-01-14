@@ -1,13 +1,20 @@
 from random import choices, randint, random
 import itertools
 import random
+import math
 import numpy as np
 
 
 class StateAction():
-    def __init__(self):
+    def __init__(self, length=10):
         self.actionCombo = self.actionCombinations()
         self.actions = self.defineActions()
+        self.length = length
+        self.stateCombo = self.stateCombinations()
+        self.states = self.defineStates()
+
+    def getLength(self):
+        return self.length
 
     def savePopulation(self, population):
         self.clearFile()
@@ -50,7 +57,7 @@ class StateAction():
         pop_cros_prob_scale = []
         for k in range(300):
             for [c, p, q] in cros_prob_scale:
-                pop_cros_prob_scale.append([k, i, p, q])
+                pop_cros_prob_scale.append([k, i, round(p, 2), round(q, 2)])
 
         return pop_cros_prob_scale
 
@@ -66,6 +73,28 @@ class StateAction():
     def numberOfActions(self):
         return len(self.actions)
 
+    def stateCombinations(self):
+        dist_succ = []
+        distance = np.arange(0, math.sqrt(self.length)+0.001, 0.001).tolist()
+        success = np.arange(0, 100.1, 0.1).tolist()
+        for i in distance:
+            for j in success:
+                dist_succ.append([round(i, 3), round(j, 1)])
+        return dist_succ
+
+    def defineStates(self):
+        num_states = len(self.stateCombo)
+        states = {}
+        for index in range(0, num_states):
+            states[index] = self.stateCombo[index]
+        return states
+
+    def numberOfStates(self):
+        return len(self.states)
+
+    def getState(self, state):
+        return self.states[state]
+
     def readAction(self):
         pass
 
@@ -76,5 +105,5 @@ class StateAction():
         pass
 
 
-# sas = StateAction()
-# print(sas.numberOfActions())
+sas = StateAction()
+print(sas.states[3167163])
