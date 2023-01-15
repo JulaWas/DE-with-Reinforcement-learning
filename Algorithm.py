@@ -1,25 +1,31 @@
 from abc import ABC, abstractmethod
+from Exceptions import NotImplementedError
 
 
 class Algorithm(ABC):
 
+    # Wykonanie algorytmu, zwraca następny stan i nagrodę
     @abstractmethod
     def run(self):
-        pass
+        raise NotImplementedError
         # return next_state, reward
 
+    # Metoda zwracająca ilość możliwych stanów
     @abstractmethod
     def numberOfStates(self):
-        pass
+        raise NotImplementedError
 
+    # Metoda zwracająca ilość możliwych akcji
     @abstractmethod
     def numberOfActions(self):
-        pass
+        raise NotImplementedError
 
+    # Metoda pozwalająca na wybranie losowej z możliwych akcji
     @abstractmethod
     def chooseRandomAction(self):
-        pass
+        raise NotImplementedError
 
+    # Metoda zwracająca stan początkowy algorytmu
     @abstractmethod
     def getFirstState(self):
-        pass
+        raise NotImplementedError

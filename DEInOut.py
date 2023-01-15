@@ -7,17 +7,24 @@ import numpy as np
 
 class StateAction():
     def __init__(self, length=10):
+        self.genBounds = [100, 0]
         self.actionCombo = self.actionCombinations()
         self.actions = self.defineActions()
         self.length = length
         self.stateCombo = self.stateCombinations()
         self.states = self.defineStates()
 
+    def getUpperBound(self):
+        return self.genBounds[0]
+
+    def getLowerBound(self):
+        return self.genBounds[1]
+
     def getLength(self):
         return self.length
 
     def savePopulation(self, population):
-        self.clearFile()
+        self.clearFile("population.txt")
         with open(r'population.txt', 'w') as handle:
             for genome in population:
                 for gene in genome:
@@ -36,16 +43,16 @@ class StateAction():
         except FileNotFoundError:
             return None
 
-    def clearFile(self):
+    def clearFile(self, file):
         try:
-            with open("population.txt", 'r+') as file:
+            with open(file, 'r+') as file:
                 file.truncate(0)
         except FileNotFoundError:
             return 0
 
     # returns a list of lists of all possible combinations of parameters
     def actionCombinations(self):
-        probability = np.arange(0, 1.05, 0.05).tolist()
+        probability = np.arange(0, 1.1, 0.1).tolist()
 
         prob_scale = [[p, q] for p, q in itertools.permutations(probability, 2)]
         prob_scale += [[p, p] for p in probability]
@@ -55,7 +62,7 @@ class StateAction():
                 cros_prob_scale.append([i, p, q])
 
         pop_cros_prob_scale = []
-        for k in range(300):
+        for k in range(10, 201):
             for [c, p, q] in cros_prob_scale:
                 pop_cros_prob_scale.append([k, i, round(p, 2), round(q, 2)])
 
@@ -68,42 +75,49 @@ class StateAction():
             actions[index] = self.actionCombo[index]
         return actions
 
-    # trzeba to ZAPISAC DO PLIKU!!!!!!!!!!!!!!!!!!
-    
     def numberOfActions(self):
         return len(self.actions)
 
     def stateCombinations(self):
         dist_succ = []
-        distance = np.arange(0, math.sqrt(self.length)+0.001, 0.001).tolist()
-        success = np.arange(0, 100.1, 0.1).tolist()
+        diff = (self.getUpperBound() - self.getLowerBound()) * (self.getUpperBound() - self.getLowerBound())
+        distance = np.arange(0, math.sqrt(self.length * diff) + 0.1, 0.1).tolist()
+        success = np.arange(0, 101, 1).tolist()
         for i in distance:
             for j in success:
-                dist_succ.append([round(i, 3), round(j, 1)])
+                dist_succ.append(str(round(i, 1)) + str(" ") + str(round(j, 0)))
         return dist_succ
 
     def defineStates(self):
-        num_states = len(self.stateCombo)
+        index = 0
         states = {}
-        for index in range(0, num_states):
-            states[index] = self.stateCombo[index]
+        for state in self.stateCombo:
+            states[state] = index
+            index += 1
         return states
 
     def numberOfStates(self):
-        return len(self.states)
+        return len(self.stateCombo)
 
     def getState(self, state):
-        return self.states[state]
+        key = str(round(state[0], 1)) + str(" ") + str(int(round(state[1], 0)))
+        return self.states[key]
 
-    def readAction(self):
-        pass
+    def getAction(self, index):
+        return self.actions[index]
 
-    def sendState(self):
-        pass
+    def saveState(self, state):
+        self.clearFile("DEstate.txt")
+        with open(r'DEstate.txt', 'w') as handle:
+            handle.write("%s " % state[0])
+            handle.write("%i " % state[1])
 
-    def calculateReward(self):
-        pass
-
-
-sas = StateAction()
-print(sas.states[3167163])
+    def readState(self):
+        try:
+            with open(r'DEstate.txt', 'r') as handle:
+                for line in handle:
+                    state = line.split()
+                    state = [float(st) for st in state if st.strip()]
+                return state
+        except FileNotFoundError:
+            return None
