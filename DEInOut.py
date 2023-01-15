@@ -94,7 +94,7 @@ class StateAction():
         return len(self.stateCombo)
 
     def getState(self, state):
-        key = str(round(state[0], 2)) + str(" ") + str(round(state[1], 0))
+        key = str(round(state[0], 2)) + str(" ") + str(int(round(state[1], 0)))
         return self.states[key]
 
     def getAction(self, index):
@@ -115,6 +115,3 @@ class StateAction():
                 return state
         except FileNotFoundError:
             return None
-
-sas = StateAction()
-print(sas.actions[0])

@@ -2,6 +2,7 @@ from DE import DE
 from InOut import InOut
 import numpy as np
 import time
+import os
 
 
 class QL:
@@ -25,24 +26,28 @@ class QL:
     def run(self):
         # Główna pętla działania Q-Learning
         for i in range(self.iterations):
+            os.system('clear')
+            print(f"QL {i} iteration:")
 
             # Wybór akcji
             action = self.calculateAction()
+            print(f"Selected action {action} in  state {self.state}")
 
             # Wykonanie akcji oraz wyznaczenie nagrody
             next_state, reward = self.algorithm.run(action)
+            print(f"Received reward: {reward}")
 
             # Aktualizacja tabeli Q
             self.updateQTable(next_state, reward, action)
 
             # Aktualizacja stanu
             self.state = next_state
-            print(self.state)
 
-        # Zapis tabeli Q do pliku
+        # Zapis tabeli Q i ostatniego stanu do pliku
         time.sleep(0.3)
-        self.io.saveQTable(self.qtable)
         self.io.saveState(self.state)
+        self.io.saveQTable(self.qtable)
+
 
     def getQTable(self):
         # Wczytanie tabeli Q z pliku
@@ -69,11 +74,13 @@ class QL:
         # Z prawdopodobieństwem epsilon wybierana jest losowa akcja
         if np.random.uniform() < self.eps:
             action = self.algorithm.chooseRandomAction()
+
         # Z prawdopodobieństwem 1-epsilon wybierana jest akcja zachłanna
         else:
             max = np.amax(self.qtable[self.state])
             action = np.where(self.qtable[self.state] == max)
-            action = action[0][0]
+            action = np.random.choice(action[0])
+        self.eps = self.eps*0.9
         return action
 
     def updateQTable(self, next_state, reward, action):

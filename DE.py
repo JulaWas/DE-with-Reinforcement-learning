@@ -18,7 +18,7 @@ FitnessFunc = Callable[[Genome], float]
 
 
 class DE:
-    def __init__(self, iterations=50, mut_type="best"):
+    def __init__(self, iterations=1, mut_type="best"):
         self.io = StateAction()
         self.length = self.io.getLength()
         self.iterations = iterations
@@ -40,7 +40,7 @@ class DE:
 
     def readAction(self, index: int):
         action = self.io.getAction(index)
-        self.size = action[0] + 10
+        self.size = action[0]
         self.mode = "bin" if action[1] == 1 else "exp"
         self.Pcr = action[2]
         self.F = action[3]
@@ -148,10 +148,10 @@ class DE:
         return self.success / self.iterations * 100
 
     # Runs DE algorithm
-    def run(self, index: int, fitness_func: FitnessFunc = None) -> Tuple[int, int]:
+    def run(self, index: int, fitness_func: FitnessFunc = f1) -> Tuple[int, int]:
         self.readAction(index)
 
-        population = self.generatePopulation(self.size + 10)
+        population = self.generatePopulation(self.size)
         cross_func = self.crossoverEXP if self.mode == "exp" else self.crossoverBIN
 
         for i in range(self.iterations):
@@ -167,7 +167,10 @@ class DE:
                     population += [offspring]
                     population.remove(parent[0])
                     self.success += 1
-        state = [self.calculateDistance(population), self.successRate()]
+        distance = self.calculateDistance(population)
+        print(f"Average distance: {distance}")
+
+        state = [distance, self.successRate()]
         reward = self.calculateReward(state)
         self.io.saveState(state)
         self.io.savePopulation(population)
