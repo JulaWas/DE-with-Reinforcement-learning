@@ -7,11 +7,18 @@ import numpy as np
 
 class StateAction():
     def __init__(self, length=10):
+        self.genBounds = [100, 0]
         self.actionCombo = self.actionCombinations()
         self.actions = self.defineActions()
         self.length = length
         self.stateCombo = self.stateCombinations()
         self.states = self.defineStates()
+
+    def getUpperBound(self):
+        return self.genBounds[0]
+
+    def getLowerBound(self):
+        return self.genBounds[1]
 
     def getLength(self):
         return self.length
@@ -45,7 +52,7 @@ class StateAction():
 
     # returns a list of lists of all possible combinations of parameters
     def actionCombinations(self):
-        probability = np.arange(0, 1.05, 0.05).tolist()
+        probability = np.arange(0, 1.1, 0.1).tolist()
 
         prob_scale = [[p, q] for p, q in itertools.permutations(probability, 2)]
         prob_scale += [[p, p] for p in probability]
@@ -68,14 +75,13 @@ class StateAction():
             actions[index] = self.actionCombo[index]
         return actions
 
-    # trzeba to ZAPISAC DO PLIKU!!!!!!!!!!!!!!!!!!
-
     def numberOfActions(self):
         return len(self.actions)
 
     def stateCombinations(self):
         dist_succ = []
-        distance = np.arange(0, math.sqrt(self.length)+0.01, 0.01).tolist()
+        diff = (self.getUpperBound() - self.getLowerBound()) * (self.getUpperBound() - self.getLowerBound())
+        distance = np.arange(0, math.sqrt(self.length * diff) + 0.01, 0.01).tolist()
         success = np.arange(0, 101, 1).tolist()
         for i in distance:
             for j in success:
