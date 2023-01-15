@@ -6,9 +6,10 @@ import os
 
 
 class QL:
-    def __init__(self, algorithm, iterations=25, eps=0.15, gamma=0.1, beta=0.8):
+    def __init__(self, algorithm, function, iterations=25, eps=0.15, gamma=0.1, beta=0.8):
         # Wybór algorytmu
         self.algorithm = algorithm
+        self.function = function
 
         # Wczytanie klasy wejścia-wyjścia
         self.io = InOut()
@@ -34,7 +35,7 @@ class QL:
             print(f"Selected action {action} in  state {self.state}")
 
             # Wykonanie akcji oraz wyznaczenie nagrody
-            next_state, reward = self.algorithm.run(action)
+            next_state, reward = self.algorithm.run(action, self.function)
             print(f"Received reward: {reward}")
 
             # Aktualizacja tabeli Q
@@ -43,8 +44,9 @@ class QL:
             # Aktualizacja stanu
             self.state = next_state
 
+            time.sleep(0.3)
+
         # Zapis tabeli Q i ostatniego stanu do pliku
-        time.sleep(0.3)
         # self.io.saveState(self.state)
         # self.io.saveQTable(self.qtable)
 
