@@ -20,22 +20,23 @@ FitnessFunc = Callable[[Genome], float]
 class DE:
     def __init__(self, iterations=1, mut_type="best"):
         self.io = StateAction()
+        self.upBound = self.io.getUpperBound()
+        self.downBound = self.io.getLowerBound()
         self.length = self.io.getLength()
         self.iterations = iterations
         self.mut_type = mut_type
         self.success = 0
-        self.previousState = [0, 0]
 
     def chooseRandomAction(self):
         return randint(0, self.io.numberOfActions()-1)
 
-    def numberOfStates(self):
+    def numberOfStates(self) -> int:
         return self.io.numberOfStates()
 
     def getFirstState(self):
         return self.io.getState([0.0, 0])
 
-    def numberOfActions(self):
+    def numberOfActions(self) -> int:
         return self.io.numberOfActions()
 
     def readAction(self, index: int):
@@ -47,22 +48,40 @@ class DE:
 
     # Generates 1 random genome
     def generateGenome(self) -> Genome:
-        return [random.uniform(0, 1) for _ in range(self.length)]
+        return [random.uniform(self.downBound, self.upBound) for _ in range(self.length)]
 
     # Generates a population of random genomes with predefined size
-    def generatePopulation(self, size: int) -> Population:
+    def generatePopulation(self, size: int, fitness_func: FitnessFunc) -> Population:
         population = self.io.readPopulation()
-
-        return population if population is not None else [self.generateGenome() for _ in range(size)]
+        if population is not None:
+            diff = len(population) - size
+            if diff > 0:
+                for i in range(diff):
+                    population.pop()
+                return population
+            elif diff < 0:
+                to_add = self.selectRand(population, number_of_units=abs(diff))
+                population += to_add
+                return population
+            else:
+                return population
+        return [self.generateGenome() for _ in range(size)]
 
     # Selects best genomes from population based on fitness function
-    def selectRand(self, population: Population, number_of_units=1) -> Population:
+    def selectRand(self, population: Population, number_of_units: int = 1) -> Population:
         return choices(population=population, k=number_of_units)
 
-    def selectBest(self, population: Population, fitness_func: FitnessFunc, number_of_units=1) -> Population:
+    def selectBest(self, population: Population, fitness_func: FitnessFunc, number_of_units: int = 1) -> Population:
         return choices(
             population=population,
             weights=[fitness_func(gene) for gene in population],
+            k=number_of_units
+            )
+
+    def selectLast(self, population: Population, fitness_func: FitnessFunc, number_of_units: int = 1) -> Population:
+        return choices(
+            population=population,
+            weights=reversed([fitness_func(gene) for gene in population]),
             k=number_of_units
             )
 
@@ -111,12 +130,12 @@ class DE:
 
     def checkBounds(self, mutant: Genome) -> Genome:
         for i in range(len(mutant)):
-            if 1 > mutant[i] > 0:
+            if self.upBound > mutant[i] > self.downBound:
                 pass
-            elif mutant[i] > 1:
-                mutant[i] = 1
+            elif mutant[i] > self.upBound:
+                mutant[i] = self.upBound
             else:
-                mutant[i] = 0
+                mutant[i] = self.downBound
         return mutant
 
     # Calculates avarage distance between elements
@@ -129,7 +148,7 @@ class DE:
         dist = total_dist/pairs
         return dist
 
-    def calculateReward(self, state):
+    def calculateReward(self, state: List[int]) -> int:
         reward = 0
         prev = self.io.readState()
         if prev is None:
@@ -144,14 +163,16 @@ class DE:
     def checkQuality(self, genome: Genome, fitness_func: FitnessFunc) -> float:
         return fitness_func(genome)
 
-    def successRate(self) -> int:
-        return self.success / self.iterations * 100
+    def successRate(self, population: Population) -> int:
+        rate = self.success / (int(len(population) / 2) - 1) * 100
+        self.success = 0
+        return rate
 
     # Runs DE algorithm
     def run(self, index: int, fitness_func: FitnessFunc = f1) -> Tuple[int, int]:
         self.readAction(index)
 
-        population = self.generatePopulation(self.size)
+        population = self.generatePopulation(self.size, fitness_func)
         cross_func = self.crossoverEXP if self.mode == "exp" else self.crossoverBIN
 
         for i in range(self.iterations):
@@ -170,7 +191,7 @@ class DE:
         distance = self.calculateDistance(population)
         print(f"Average distance: {distance}")
 
-        state = [distance, self.successRate()]
+        state = [distance, self.successRate(population)]
         reward = self.calculateReward(state)
         self.io.saveState(state)
         self.io.savePopulation(population)
