@@ -1,11 +1,10 @@
+import numpy as np
+
+
 class InOut():
     # Zapis tablicy Q do pliku
     def saveQTable(self, qtable):
-        with open(r'qtable.txt', 'w') as handle:
-            for row in qtable:
-                for item in row:
-                    handle.write("%.24f " % item)
-                handle.write("\n")
+        np.savetxt('qtable.npy.gz', qtable)
 
     # Odczyt tablicy Q z pliku
     def readQTable(self):

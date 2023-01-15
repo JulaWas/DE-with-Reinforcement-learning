@@ -6,7 +6,7 @@ import os
 
 
 class QL:
-    def __init__(self, algorithm, iterations=25, eps=0.08, gamma=0.1, beta=1):
+    def __init__(self, algorithm, iterations=25, eps=0.15, gamma=0.1, beta=0.8):
         # Wybór algorytmu
         self.algorithm = algorithm
 
@@ -27,7 +27,7 @@ class QL:
         # Główna pętla działania Q-Learning
         for i in range(self.iterations):
             os.system('clear')
-            print(f"QL {i} iteration:")
+            print(f"QL {i+1} iteration:")
 
             # Wybór akcji
             action = self.calculateAction()
@@ -45,9 +45,8 @@ class QL:
 
         # Zapis tabeli Q i ostatniego stanu do pliku
         time.sleep(0.3)
-        self.io.saveState(self.state)
-        self.io.saveQTable(self.qtable)
-
+        # self.io.saveState(self.state)
+        # self.io.saveQTable(self.qtable)
 
     def getQTable(self):
         # Wczytanie tabeli Q z pliku
@@ -57,7 +56,7 @@ class QL:
         if qtable is None:
             actions = self.algorithm.numberOfActions()
             states = self.algorithm.numberOfStates()
-            qtable = np.zeros((states, actions), np.int8)
+            qtable = np.zeros((states, actions), np.float16)
         return qtable
 
     def getState(self):
@@ -79,8 +78,9 @@ class QL:
         else:
             max = np.amax(self.qtable[self.state])
             action = np.where(self.qtable[self.state] == max)
-            action = np.random.choice(action[0])
-        self.eps = self.eps*0.9
+            # action = np.random.choice(action[0])
+            action = action[0][0]
+        self.eps = self.eps*0.999
         return action
 
     def updateQTable(self, next_state, reward, action):

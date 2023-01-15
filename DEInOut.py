@@ -81,11 +81,11 @@ class StateAction():
     def stateCombinations(self):
         dist_succ = []
         diff = (self.getUpperBound() - self.getLowerBound()) * (self.getUpperBound() - self.getLowerBound())
-        distance = np.arange(0, math.sqrt(self.length * diff) + 0.01, 0.01).tolist()
+        distance = np.arange(0, math.sqrt(self.length * diff) + 0.1, 0.1).tolist()
         success = np.arange(0, 101, 1).tolist()
         for i in distance:
             for j in success:
-                dist_succ.append(str(round(i, 2)) + str(" ") + str(round(j, 0)))
+                dist_succ.append(str(round(i, 1)) + str(" ") + str(round(j, 0)))
         return dist_succ
 
     def defineStates(self):
@@ -100,7 +100,7 @@ class StateAction():
         return len(self.stateCombo)
 
     def getState(self, state):
-        key = str(round(state[0], 2)) + str(" ") + str(int(round(state[1], 0)))
+        key = str(round(state[0], 1)) + str(" ") + str(int(round(state[1], 0)))
         return self.states[key]
 
     def getAction(self, index):
