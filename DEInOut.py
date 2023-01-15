@@ -55,7 +55,7 @@ class StateAction():
                 cros_prob_scale.append([i, p, q])
 
         pop_cros_prob_scale = []
-        for k in range(300):
+        for k in range(10, 201):
             for [c, p, q] in cros_prob_scale:
                 pop_cros_prob_scale.append([k, i, round(p, 2), round(q, 2)])
 
@@ -115,3 +115,6 @@ class StateAction():
                 return state
         except FileNotFoundError:
             return None
+
+sas = StateAction()
+print(sas.actions[0])
