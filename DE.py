@@ -189,7 +189,9 @@ class DE:
                     population.append(offspring)
                     population.remove(parent)
                     self.success += 1
-
+                else:
+                    population.remove(parent)
+                    population.append(parent)
             population = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
 
             distance = self.calculateDistance(population)
