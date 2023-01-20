@@ -189,20 +189,21 @@ class DE:
                     population.append(offspring)
                     population.remove(parent)
                     self.success += 1
-        population = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
 
-        distance = self.calculateDistance(population)
-        print(f"Average distance: {distance}")
-        self.io.saveFloatData(distance, 'distance')
+            population = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
 
-        success = self.successRate(population)
-        print(f"Success rate: {success}")
-        self.io.saveFloatData(success, 'success')
+            distance = self.calculateDistance(population)
+            print(f"Average distance: {distance}")
+            self.io.saveFloatData(distance, 'distance')
 
-        best = fitness_func(population[0])
-        self.io.saveFloatData(best, 'best')
-        worst = fitness_func(population[-1])
-        self.io.saveFloatData(worst, 'worst')
+            success = self.successRate(population)
+            print(f"Success rate: {success}")
+            self.io.saveFloatData(success, 'success')
+
+            best = fitness_func(population[0])
+            self.io.saveFloatData(best, 'best')
+            worst = fitness_func(population[-1])
+            self.io.saveFloatData(worst, 'worst')
 
         state = [distance, success]
         reward = self.calculateReward(state)

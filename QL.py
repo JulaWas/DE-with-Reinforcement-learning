@@ -48,12 +48,12 @@ class QL:
 
         time.sleep(0.3)
         # Zapis tabeli Q i ostatniego stanu do pliku
-        # self.io.saveState(self.state)
-        # self.io.saveQTable(self.qtable)
+        self.io.saveState(self.state)
+        self.io.saveQTable(self.qtable)
 
     def getQTable(self):
         # Wczytanie tabeli Q z pliku
-        qtable = self.io.readQTable()
+        qtable = self.io.readQTable(self.algorithm)
 
         # Jeżeli nie ma zapisanej tabeli Q następuje jej inicjalizacja
         if qtable is None:
@@ -83,7 +83,7 @@ class QL:
             action = np.where(self.qtable[self.state] == max)
             action = np.random.choice(action[0])
             # action = action[0][0]
-        self.eps = self.eps*0.999
+        self.eps = self.eps*0.9
         return action
 
     def updateQTable(self, next_state, reward, action):
