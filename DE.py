@@ -4,7 +4,7 @@ import time, random, math
 import itertools
 import numpy as np
 
-from DEInOut import StateAction
+from DEInOut import DEInOut
 
 import cec2017
 
@@ -19,7 +19,7 @@ FitnessFunc = Callable[[Genome], float]
 
 class DE:
     def __init__(self, iterations=1, mut_type="best"):
-        self.io = StateAction()
+        self.io = DEInOut()
         self.upBound = self.io.getUpperBound()
         self.downBound = self.io.getLowerBound()
         self.length = self.io.getLength()
@@ -179,7 +179,7 @@ class DE:
 
         for _ in range(self.iterations):
             for _ in range(len(population)):
-                budget-=1
+                budget -= 1
                 parent = population[0]
                 best = self.selectBest(population, fitness_func)
                 rand = self.selectRand(population, 2)
@@ -189,11 +189,22 @@ class DE:
                     population.append(offspring)
                     population.remove(parent)
                     self.success += 1
-            distance = self.calculateDistance(population)
-        # population = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
+        population = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
+
         distance = self.calculateDistance(population)
         print(f"Average distance: {distance}")
-        state = [distance, self.successRate(population)]
+        self.io.saveFloatData(distance, 'distance')
+
+        success = self.successRate(population)
+        print(f"Success rate: {success}")
+        self.io.saveFloatData(success, 'success')
+
+        best = fitness_func(population[0])
+        self.io.saveFloatData(best, 'best')
+        worst = fitness_func(population[-1])
+        self.io.saveFloatData(worst, 'worst')
+
+        state = [distance, success]
         reward = self.calculateReward(state)
         self.io.saveState(state)
         self.io.savePopulation(population)

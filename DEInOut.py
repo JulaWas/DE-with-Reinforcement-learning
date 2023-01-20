@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 
-class StateAction():
+class DEInOut():
     def __init__(self, length=10):
         self.genBounds = [100, 0]
         self.actionCombo = self.actionCombinations()
@@ -24,8 +24,8 @@ class StateAction():
         return self.length
 
     def savePopulation(self, population):
-        self.clearFile("population.txt")
-        with open(r'population.txt', 'w') as handle:
+        self.clearFile("files_txt/population.txt")
+        with open(r'files_txt/population.txt', 'w') as handle:
             for genome in population:
                 for gene in genome:
                     handle.write("%.24f " % gene)
@@ -34,7 +34,7 @@ class StateAction():
     def readPopulation(self):
         population = []
         try:
-            with open(r'population.txt', 'r') as handle:
+            with open(r'files_txt/population.txt', 'r') as handle:
                 for line in handle:
                     genome = line.split(" ")
                     genome = [float(gene) for gene in genome if gene.strip()]
@@ -62,7 +62,7 @@ class StateAction():
                 cros_prob_scale.append([i, p, q])
 
         pop_cros_prob_scale = []
-        for k in range(10, 201):
+        for k in range(100, 201):
             for [c, p, q] in cros_prob_scale:
                 pop_cros_prob_scale.append([k, i, round(p, 2), round(q, 2)])
 
@@ -81,11 +81,11 @@ class StateAction():
     def stateCombinations(self):
         dist_succ = []
         diff = (self.getUpperBound() - self.getLowerBound()) * (self.getUpperBound() - self.getLowerBound())
-        distance = np.arange(0, math.sqrt(self.length * diff) + 0.1, 0.1).tolist()
+        distance = np.arange(0, math.sqrt(self.length * diff) + 1, 1).tolist()
         success = np.arange(0, 101, 1).tolist()
         for i in distance:
             for j in success:
-                dist_succ.append(str(round(i, 1)) + str(" ") + str(round(j, 0)))
+                dist_succ.append(str(round(i, 0)) + str(" ") + str(round(j, 0)))
         return dist_succ
 
     def defineStates(self):
@@ -100,24 +100,28 @@ class StateAction():
         return len(self.stateCombo)
 
     def getState(self, state):
-        key = str(round(state[0], 1)) + str(" ") + str(int(round(state[1], 0)))
+        key = str(round(state[0], 0)) + str(" ") + str(int(round(state[1], 0)))
         return self.states[key]
 
     def getAction(self, index):
         return self.actions[index]
 
     def saveState(self, state):
-        self.clearFile("DEstate.txt")
-        with open(r'DEstate.txt', 'w') as handle:
+        self.clearFile("files_txt/DEstate.txt")
+        with open(r'files_txt/DEstate.txt', 'w') as handle:
             handle.write("%s " % state[0])
             handle.write("%i " % state[1])
 
     def readState(self):
         try:
-            with open(r'DEstate.txt', 'r') as handle:
+            with open(r'files_txt/DEstate.txt', 'r') as handle:
                 for line in handle:
                     state = line.split()
                     state = [float(st) for st in state if st.strip()]
                 return state
         except FileNotFoundError:
             return None
+
+    def saveFloatData(self, data, file_name):
+        with open(rf'files_txt/{file_name}.txt', 'a') as handle:
+            handle.write("%.2f\n" % data)
