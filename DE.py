@@ -60,7 +60,7 @@ class DE:
                     population.pop()
                 return population
             elif diff < 0:
-                to_add = self.selectRand(population, number_of_units=abs(diff))
+                to_add = random.choices(population, k=abs(diff))
                 population += to_add
                 return population
             else:
@@ -157,7 +157,7 @@ class DE:
             reward = 2
         else:
             if state[0] < prev[0]:
-                reward += 1
+                reward += 0
             if state[1] > prev[1]:
                 reward += 1
         return reward
@@ -166,7 +166,7 @@ class DE:
         return fitness_func(genome)
 
     def successRate(self, population: Population) -> int:
-        rate = self.success / (int(len(population) / 2) - 1) * 100
+        rate = self.success / (int(len(population))*self.iterations) * 100
         self.success = 0
         return rate
 
@@ -191,7 +191,7 @@ class DE:
             distance = self.calculateDistance(population)
         # population = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
         distance = self.calculateDistance(population)
-
+        print(f"Average distance: {distance}")
         state = [distance, self.successRate(population)]
         reward = self.calculateReward(state)
         self.io.saveState(state)

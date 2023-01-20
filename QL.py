@@ -80,8 +80,8 @@ class QL:
         else:
             max = np.amax(self.qtable[self.state])
             action = np.where(self.qtable[self.state] == max)
-            # action = np.random.choice(action[0])
-            action = action[0][0]
+            action = np.random.choice(action[0])
+            # action = action[0][0]
         self.eps = self.eps*0.999
         return action
 
