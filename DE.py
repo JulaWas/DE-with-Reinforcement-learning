@@ -171,7 +171,7 @@ class DE:
         return rate
 
     # Runs DE algorithm
-    def run(self, index: int, fitness_func: FitnessFunc = f1) -> Tuple[int, int]:
+    def run(self, index: int, fitness_func: FitnessFunc = f1, budget=100) -> Tuple[int, int]:
         self.readAction(index)
 
         population = self.generatePopulation(self.size)
@@ -179,6 +179,7 @@ class DE:
 
         for _ in range(self.iterations):
             for _ in range(len(population)):
+                budget-=1
                 parent = population[0]
                 best = self.selectBest(population, fitness_func)
                 rand = self.selectRand(population, 2)
@@ -196,4 +197,4 @@ class DE:
         reward = self.calculateReward(state)
         self.io.saveState(state)
         self.io.savePopulation(population)
-        return self.io.getState(state), reward
+        return self.io.getState(state), reward, budget

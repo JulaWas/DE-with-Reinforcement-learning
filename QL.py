@@ -6,7 +6,7 @@ import os
 
 
 class QL:
-    def __init__(self, algorithm, function, iterations=25, eps=0.15, gamma=0.1, beta=0.8):
+    def __init__(self, algorithm, function, budget=25, eps=0.15, gamma=0.1, beta=0.8):
         # Wybór algorytmu
         self.algorithm = algorithm
         self.function = function
@@ -15,7 +15,7 @@ class QL:
         self.io = InOut()
 
         # Parametry Q-Learning
-        self.iterations = iterations
+        self.budget = budget
         self.eps = eps
         self.gamma = gamma
         self.beta = beta
@@ -26,16 +26,17 @@ class QL:
 
     def run(self):
         # Główna pętla działania Q-Learning
-        for i in range(self.iterations):
+        i = 1
+        while(self.budget > 0):
             os.system('clear')
-            print(f"QL {i+1} iteration:")
+            print(f"QL {i} iteration:")
 
             # Wybór akcji
             action = self.calculateAction()
             print(f"Selected action {action} in  state {self.state}")
 
             # Wykonanie akcji oraz wyznaczenie nagrody
-            next_state, reward = self.algorithm.run(action, self.function)
+            next_state, reward, self.budget = self.algorithm.run(action, self.function, self.budget)
             print(f"Received reward: {reward}")
 
             # Aktualizacja tabeli Q
@@ -43,9 +44,9 @@ class QL:
 
             # Aktualizacja stanu
             self.state = next_state
+            i += 1
 
-            time.sleep(0.3)
-
+        time.sleep(0.3)
         # Zapis tabeli Q i ostatniego stanu do pliku
         # self.io.saveState(self.state)
         # self.io.saveQTable(self.qtable)
