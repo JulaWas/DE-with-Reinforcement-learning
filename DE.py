@@ -51,7 +51,7 @@ class DE:
         return [random.uniform(self.downBound, self.upBound) for _ in range(self.length)]
 
     # Generates a population of random genomes with predefined size
-    def generatePopulation(self, size: int, fitness_func: FitnessFunc) -> Population:
+    def generatePopulation(self, size: int) -> Population:
         population = self.io.readPopulation()
         if population is not None:
             diff = len(population) - size
@@ -69,21 +69,16 @@ class DE:
 
     # Selects best genomes from population based on fitness function
     def selectRand(self, population: Population, number_of_units: int = 1) -> Population:
-        return choices(population=population, k=number_of_units)
+        return random.sample(population, number_of_units)
 
     def selectBest(self, population: Population, fitness_func: FitnessFunc, number_of_units: int = 1) -> Population:
-        return choices(
-            population=population,
-            weights=[fitness_func(gene) for gene in population],
-            k=number_of_units
-            )
+        popul = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
+        return popul[0:number_of_units]
 
     def selectLast(self, population: Population, fitness_func: FitnessFunc, number_of_units: int = 1) -> Population:
-        return choices(
-            population=population,
-            weights=reversed([fitness_func(gene) for gene in population]),
-            k=number_of_units
-            )
+        length = len(population)
+        popul = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
+        return popul[(length-number_of_units):length]
 
     # makes an EXPonense crossover genome
     def crossoverEXP(self, original: Genome, mutant: Genome, Pcr: float) -> Genome:
@@ -108,7 +103,7 @@ class DE:
         length = len(original)
         index = randint(0, length-1)
         cloned = 0
-        offspring = original
+        offspring = original.copy()
         while cloned < length:
             if random.uniform(0, 1) < Pcr:
                 offspring[index] = mutant[index]
@@ -126,6 +121,13 @@ class DE:
         mutant = []
         for i in range(length):
             mutant.append(original[i] + F * (genome1[i] - genome2[i]))
+        return mutant
+
+    def mutationLocalToBest(self, local: Genome, best: Genome, genome1: Genome, genome2: Genome, F: float) -> Genome:
+        length = len(genome1)
+        mutant = []
+        for i in range(length):
+            mutant.append(local[i] + F * (best[i] - local[i]) + F * (genome1[i] - genome2[i]))
         return mutant
 
     def checkBounds(self, mutant: Genome) -> Genome:
@@ -172,24 +174,23 @@ class DE:
     def run(self, index: int, fitness_func: FitnessFunc = f1) -> Tuple[int, int]:
         self.readAction(index)
 
-        population = self.generatePopulation(self.size, fitness_func)
+        population = self.generatePopulation(self.size)
         cross_func = self.crossoverEXP if self.mode == "exp" else self.crossoverBIN
 
-        for i in range(self.iterations):
-
-            population = sorted(population, key=lambda genome: fitness_func(genome), reverse=True)
-
-            for j in range(int(len(population) / 2) - 1):
-                parent = self.selectBest(population, fitness_func, 1)
+        for _ in range(self.iterations):
+            for _ in range(len(population)):
+                parent = population[0]
+                best = self.selectBest(population, fitness_func)
                 rand = self.selectRand(population, 2)
-                mutant = self.checkBounds(self.mutation(parent[0], rand[0], rand[1], self.F))
-                offspring = cross_func(parent[0], mutant, self.Pcr)
-                if self.checkQuality(parent[0], fitness_func) < self.checkQuality(offspring, fitness_func):
-                    population += [offspring]
-                    population.remove(parent[0])
+                mutant = self.checkBounds(self.mutationLocalToBest(parent, best[0], rand[0], rand[1], self.F))
+                offspring = cross_func(parent, mutant, self.Pcr)
+                if self.checkQuality(parent, fitness_func) > self.checkQuality(offspring, fitness_func):
+                    population.append(offspring)
+                    population.remove(parent)
                     self.success += 1
+            distance = self.calculateDistance(population)
+        # population = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
         distance = self.calculateDistance(population)
-        print(f"Average distance: {distance}")
 
         state = [distance, self.successRate(population)]
         reward = self.calculateReward(state)
