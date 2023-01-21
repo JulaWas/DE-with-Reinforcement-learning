@@ -12,9 +12,9 @@ class InOut():
 
     # Odczyt tablicy Q z pliku
     def readQTable(self, structure):
-        actions = structure.numberOfActions()
-        states = structure.numberOfStates()
-        qtable = np.zeros((states, actions), np.float16)
+        cols = structure.numberOfActions()
+        rows = structure.numberOfStates()
+        qtable = np.zeros((rows, cols), np.float16)
         i = 0
         try:
             with open(r'files_txt/qtable.txt', 'r') as handle:

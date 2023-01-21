@@ -1,4 +1,3 @@
-from DE import DE
 from InOut import InOut
 import numpy as np
 import time

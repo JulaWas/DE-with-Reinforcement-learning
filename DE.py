@@ -1,23 +1,19 @@
 from random import choices, randint, random
 from typing import List, Callable, Tuple
+from Algorithm import Algorithm
 import time, random, math
 import itertools
 import numpy as np
-
 from DEInOut import DEInOut
-
 import cec2017
-
 from cec2017.functions import f1
 
 Genome = List[float]
 Population = List[Genome]
-
-
 FitnessFunc = Callable[[Genome], float]
 
 
-class DE:
+class DE(Algorithm):
     def __init__(self, iterations=1, mut_type="best"):
         self.io = DEInOut()
         self.upBound = self.io.getUpperBound()
