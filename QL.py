@@ -1,3 +1,7 @@
+################################################
+# Autorzy: Julita Wasilewska, Michał Laskowski #
+################################################
+
 from InOut import InOut
 import numpy as np
 import time
@@ -48,6 +52,7 @@ class QL:
             time.sleep(0.1)
 
         # Zapis tabeli Q i ostatniego stanu do pliku
+
         # self.io.saveState(self.state)
         # self.io.saveQTable(self.qtable)
 
@@ -82,10 +87,9 @@ class QL:
             max = np.amax(self.qtable[self.state])
             action = np.where(self.qtable[self.state] == max)
             action = np.random.choice(action[0])
-            # action = action[0][0]
         self.eps = self.eps*0.9
         return action
 
     def updateQTable(self, next_state, reward, action):
-        # Aktualizacja tabeli Q, beta oznacza rozmiar kroku
+        # Aktualizacja tabeli Q zgodnie ze wzorem, beta oznacza rozmiar kroku
         self.qtable[self.state][action] = (1-self.beta)*self.qtable[self.state][action]+self.beta*(reward + self.gamma * max(self.qtable[next_state]))

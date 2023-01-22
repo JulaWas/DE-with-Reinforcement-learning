@@ -1,3 +1,7 @@
+################################################
+# Autorzy: Julita Wasilewska, Michał Laskowski #
+################################################
+
 from abc import ABC, abstractmethod
 from Exceptions import NotImplementedError
 
@@ -8,7 +12,7 @@ class Algorithm(ABC):
     @abstractmethod
     def run(self):
         raise NotImplementedError
-        # return next_state, reward
+        # return next_state, reward, budget_left
 
     # Metoda zwracająca ilość możliwych stanów
     @abstractmethod

@@ -1,3 +1,7 @@
+################################################
+# Autorzy: Julita Wasilewska, Michał Laskowski #
+################################################
+
 import numpy as np
 
 

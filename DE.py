@@ -1,3 +1,7 @@
+################################################
+# Autorzy: Julita Wasilewska, Michał Laskowski #
+################################################
+
 from random import choices, randint, random
 from typing import List, Callable, Tuple
 from Algorithm import Algorithm
@@ -15,6 +19,7 @@ FitnessFunc = Callable[[Genome], float]
 
 class DE(Algorithm):
     def __init__(self, iterations=1, mut_type="best"):
+        # Inicjalizacja potrzebnych parametrów
         self.io = DEInOut()
         self.upBound = self.io.getUpperBound()
         self.downBound = self.io.getLowerBound()
@@ -24,30 +29,36 @@ class DE(Algorithm):
         self.success = 0
 
     def chooseRandomAction(self):
+        # Wybór losowej akcji
         return randint(0, self.io.numberOfActions()-1)
 
     def numberOfStates(self) -> int:
+        # Ilość wszystkich możliwych stanów
         return self.io.numberOfStates()
 
     def getFirstState(self):
+        # Początkowy stan
         return self.io.getState([0.0, 0])
 
     def numberOfActions(self) -> int:
+        # Ilość wszystkich możliwych akcji
         return self.io.numberOfActions()
 
     def readAction(self, index: int):
+        # Ustawienie parametrów algorytmu na podstawie indeksu akcji
         action = self.io.getAction(index)
         self.size = action[0]
         self.mode = "bin" if action[1] == 1 else "exp"
         self.Pcr = action[2]
         self.F = action[3]
 
-    # Generates 1 random genome
     def generateGenome(self) -> Genome:
+        # Generacja pojedynczego losowego genomu
         return [random.uniform(self.downBound, self.upBound) for _ in range(self.length)]
 
-    # Generates a population of random genomes with predefined size
     def generatePopulation(self, size: int) -> Population:
+        # Generacja populacji losowych genomów o określonym rozmiarze
+        # albo wczytanie określonej populacji jeżeli istnieje zapisany plik
         population = self.io.readPopulation()
         if population is not None:
             diff = len(population) - size
@@ -63,30 +74,29 @@ class DE(Algorithm):
                 return population
         return [self.generateGenome() for _ in range(size)]
 
-    # Selects best genomes from population based on fitness function
     def selectRand(self, population: Population, number_of_units: int = 1) -> Population:
+        # Wybór określonej liczby losowych genomów z populacji
         return random.sample(population, number_of_units)
 
     def selectBest(self, population: Population, fitness_func: FitnessFunc, number_of_units: int = 1) -> Population:
+        # Wybór określonej liczby najlepszych genomów z populacji bazując na funkcji celu
         popul = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
         return popul[0:number_of_units]
 
     def selectLast(self, population: Population, fitness_func: FitnessFunc, number_of_units: int = 1) -> Population:
+        # Wybór określonej liczby najgorszych genomów z populacji bazując na funkcji celu
         length = len(population)
         popul = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
         return popul[(length-number_of_units):length]
 
-    # makes an EXPonense crossover genome
     def crossoverEXP(self, original: Genome, mutant: Genome, Pcr: float) -> Genome:
+        # Krzyżowanie wykładnicze
         if len(original) != len(mutant):
             raise ValueError("different lengths")
-
         length = len(original)
         if length < 2:
             return original, mutant
-
         offspring = []
-
         for i in range(length):
             if random.uniform(0, 1) < Pcr:
                 offspring.append(mutant[i])
@@ -94,8 +104,8 @@ class DE(Algorithm):
                 offspring.append(original[i])
         return offspring
 
-    # makes a BINary crossover genome
     def crossoverBIN(self, original: Genome, mutant: Genome, Pcr: float) -> Genome:
+        # Krzyżowanie dwumianowe
         length = len(original)
         index = randint(0, length-1)
         cloned = 0
@@ -111,8 +121,8 @@ class DE(Algorithm):
                 return offspring
         return offspring
 
-    # Mutates a genome
     def mutation(self, original: Genome, genome1: Genome, genome2: Genome, F: float) -> Genome:
+        # Generowanie mutanta
         length = len(genome1)
         mutant = []
         for i in range(length):
@@ -120,6 +130,7 @@ class DE(Algorithm):
         return mutant
 
     def mutationLocalToBest(self, local: Genome, best: Genome, genome1: Genome, genome2: Genome, F: float) -> Genome:
+        # Mutacja lokalnego osobnika na podstawie najlepszego
         length = len(genome1)
         mutant = []
         for i in range(length):
@@ -127,6 +138,7 @@ class DE(Algorithm):
         return mutant
 
     def checkBounds(self, mutant: Genome) -> Genome:
+        # Sprawdzenie ograniczeń wartości genów
         for i in range(len(mutant)):
             if self.upBound > mutant[i] > self.downBound:
                 pass
@@ -136,8 +148,8 @@ class DE(Algorithm):
                 mutant[i] = self.downBound
         return mutant
 
-    # Calculates avarage distance between elements
     def calculateDistance(self, population: Population) -> float:
+        # Obliczenie średniego dystansu między osobnikami populacji
         total_dist = 0
         pairs = 0
         for p, q in itertools.combinations(population, 2):
@@ -147,6 +159,7 @@ class DE(Algorithm):
         return dist
 
     def calculateReward(self, state: List[int]) -> int:
+        # Obliczenie nagrody dla algorytmu QL
         reward = 0
         prev = self.io.readState()
         if prev is None:
@@ -159,17 +172,18 @@ class DE(Algorithm):
         return reward
 
     def checkQuality(self, genome: Genome, fitness_func: FitnessFunc) -> float:
+        # Sprawdzenie wartości funkcji celu dla genomu
         return fitness_func(genome)
 
     def successRate(self, population: Population) -> int:
+        # Obliczenie procentu sukcesów mutacji
         rate = self.success / (int(len(population))*self.iterations) * 100
         self.success = 0
         return rate
 
-    # Runs DE algorithm
     def run(self, index: int, fitness_func: FitnessFunc = f1, budget=100) -> Tuple[int, int]:
+        # Uruchomienie kolejnych etapów algorytmu DE
         self.readAction(index)
-
         population = self.generatePopulation(self.size)
         cross_func = self.crossoverEXP if self.mode == "exp" else self.crossoverBIN
 
@@ -188,24 +202,32 @@ class DE(Algorithm):
                 else:
                     population.remove(parent)
                     population.append(parent)
+
+            # Posortowanie populacji
             population = sorted(population, key=lambda genome: fitness_func(genome), reverse=False)
 
+            # Zapis wyników:
+            # Zapis średniego dystansu
             distance = self.calculateDistance(population)
             print(f"Average distance: {distance}")
             self.io.saveFloatData(distance, 'distance')
 
+            # Zapis procentu sukcesów
             success = self.successRate(population)
             print(f"Success rate: {success}")
             self.io.saveFloatData(success, 'success')
 
+            # Zapis najlepszej otrzymanej wartości funkcji
             best = fitness_func(population[0])
             print(f"Best benchmark function value: {best}")
             self.io.saveFloatData(best, 'best')
 
+            # Zapis najgorszej otrzymanej wartości funkcji
             worst = fitness_func(population[-1])
             print(f"Worst benchmark function value: {worst}")
             self.io.saveFloatData(worst, 'worst')
 
+        # Przygotowanie wartości dla algorytmu QL
         state = [distance, success]
         reward = self.calculateReward(state)
         self.io.saveState(state)

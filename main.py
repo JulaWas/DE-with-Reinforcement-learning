@@ -1,3 +1,7 @@
+################################################
+# Autorzy: Julita Wasilewska, Michał Laskowski #
+################################################
+
 from QL import QL
 from DE import DE
 import cec2017
@@ -7,7 +11,7 @@ if __name__ == "__main__":
     # Uruchomienie algorytmu QL z DE
 
     algorithm = DE()
-    ql = QL(algorithm, f10, 10000)
+    ql = QL(algorithm, f4, 10000)
     ql.run()
 
     # Uruchomienie algorytmu DE z przykładowymi parametrami
