@@ -4,6 +4,7 @@ import numpy as np
 class InOut():
     # Zapis tablicy Q do pliku
     def saveQTable(self, qtable):
+        print("Saving QTable...")
         with open(r'files_txt/qtable.txt', 'w') as handle:
             for row in qtable:
                 for item in row:
@@ -12,6 +13,7 @@ class InOut():
 
     # Odczyt tablicy Q z pliku
     def readQTable(self, structure):
+        print("Reading QTable...")
         cols = structure.numberOfActions()
         rows = structure.numberOfStates()
         qtable = np.zeros((rows, cols), np.float16)

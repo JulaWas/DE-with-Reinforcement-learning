@@ -199,8 +199,11 @@ class DE(Algorithm):
             self.io.saveFloatData(success, 'success')
 
             best = fitness_func(population[0])
+            print(f"Best benchmark function value: {best}")
             self.io.saveFloatData(best, 'best')
+
             worst = fitness_func(population[-1])
+            print(f"Worst benchmark function value: {worst}")
             self.io.saveFloatData(worst, 'worst')
 
         state = [distance, success]

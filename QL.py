@@ -45,10 +45,11 @@ class QL:
             self.state = next_state
             i += 1
 
-        time.sleep(0.3)
+            time.sleep(0.1)
+
         # Zapis tabeli Q i ostatniego stanu do pliku
-        self.io.saveState(self.state)
-        self.io.saveQTable(self.qtable)
+        # self.io.saveState(self.state)
+        # self.io.saveQTable(self.qtable)
 
     def getQTable(self):
         # Wczytanie tabeli Q z pliku
